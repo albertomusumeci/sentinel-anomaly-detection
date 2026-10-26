@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+.coverage
+htmlcov/
+.pytest_cache/
+
+consumer-live*.out.json
+consumer-live*.err.log

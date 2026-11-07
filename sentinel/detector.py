@@ -2,6 +2,9 @@
 
 The detector keeps a sliding window per sensor with O(1) incremental
 sum/sum-of-squares updates, so throughput stays flat as the stream grows.
+A `use_v2` feature flag lowers the z threshold; flipping it must never
+require a restart in a real deployment (here it is wired from the
+DETECTOR_V2 environment variable in the consumer).
 """
 
 from __future__ import annotations
@@ -38,11 +41,13 @@ class Detector:
         window: int = 100,
         warmup: int = 20,
         z_threshold: float = 4.0,
+        v2_z_threshold: float = 3.5,
+        use_v2: bool = False,
         stuck_after: int = 20,
     ) -> None:
         self._window = window
         self._warmup = warmup
-        self._z_threshold = z_threshold
+        self._z_threshold = v2_z_threshold if use_v2 else z_threshold
         self._stuck_after = stuck_after
         self._values: dict[str, deque[float]] = {}
         self._sum: dict[str, float] = {}

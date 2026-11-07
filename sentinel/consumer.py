@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -29,9 +30,12 @@ def run_consumer(
     topic: str = DEFAULT_TOPIC,
     bootstrap: str = DEFAULT_BOOTSTRAP,
     group_id: str = "sentinel-detector",
+    use_v2: bool | None = None,
     data_dir: Path = DATA_DIR,
 ) -> dict:
-    detector = Detector()
+    if use_v2 is None:
+        use_v2 = os.environ.get("DETECTOR_V2", "").lower() in ("1", "true", "yes")
+    detector = Detector(use_v2=use_v2)
     consumer = KafkaConsumer(
         topic,
         bootstrap_servers=bootstrap,
@@ -85,6 +89,7 @@ def run_consumer(
         "msgs_per_sec": round(processed / elapsed, 1) if elapsed > 0 else 0,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p99_ms": percentile(latencies, 0.99),
+        "detector_v2": use_v2,
         "topic": topic,
     }
 

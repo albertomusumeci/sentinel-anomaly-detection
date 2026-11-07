@@ -13,9 +13,10 @@ def run_evaluation(
     events: int = 200_000,
     seed: int = 42,
     anomaly_rate: float = 0.02,
+    use_v2: bool = False,
 ) -> dict:
     generator = EventGenerator(seed=seed, anomaly_rate=anomaly_rate)
-    detector = Detector()
+    detector = Detector(use_v2=use_v2)
     tp = fp = fn = tn = 0
     for _ in range(events):
         event, is_anomaly = generator.next_event()
@@ -35,6 +36,7 @@ def run_evaluation(
         "events": events,
         "seed": seed,
         "anomaly_rate": anomaly_rate,
+        "detector_v2": use_v2,
         "tp": tp,
         "fp": fp,
         "fn": fn,
@@ -50,8 +52,9 @@ def main() -> None:
     parser.add_argument("--events", type=int, default=200_000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--anomaly-rate", type=float, default=0.02)
+    parser.add_argument("--v2", action="store_true", help="Use the DETECTOR_V2 threshold")
     args = parser.parse_args()
-    print(json.dumps(run_evaluation(args.events, args.seed, args.anomaly_rate), indent=2))
+    print(json.dumps(run_evaluation(args.events, args.seed, args.anomaly_rate, args.v2), indent=2))
 
 
 if __name__ == "__main__":

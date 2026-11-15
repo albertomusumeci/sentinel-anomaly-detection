@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        detector_v2: ["false", "true"]
+    env:
+      DETECTOR_V2: ${{ matrix.detector_v2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests with coverage on core modules
+        run: >
+          python -m pytest tests -q
+          --cov=sentinel.detector --cov=sentinel.events --cov=sentinel.evaluate
+          --cov-report=term-missing --cov-fail-under=85
